@@ -135,3 +135,103 @@ https://leetcode.cn/problems/minimum-lights-to-illuminate-a-road/description/?en
 标签：**01背包 + 2022年国赛**
 
 https://www.lanqiao.cn/problems/2201/learning/?page=1&first_category_id=1&tags=01%E8%83%8C%E5%8C%85&tag_relation=intersection
+
+
+
+## 12.30
+
+LeetCode题目是一个简单题，今天复习**动态规划-线性与背包问题**。写了编号为**2049**的题目，只过了**33.3%**。
+
+仅通过33.3%代码如下：
+
+```c++
+#include <algorithm>
+#include <iostream>
+#include <queue>
+#include <sstream>
+#include <type_traits>
+#include <vector>
+
+using namespace std;
+
+int main() {
+  int N;
+  cin >> N;
+  vector<int> a(N + 1, 0);
+  for (int i = 1; i <= N; i++)
+    cin >> a[i];
+  // 求最长上升子序列
+  vector<int> dp(N + 1, 1);
+  for (int i = 1; i <= N; i++) {
+    for (int j = 1; j < i; j++) {
+      if (a[j] < a[i]) {
+        dp[i] = max(dp[i], dp[j] + 1);
+      }
+    }
+  }
+  cout << dp[N];
+  return 0;
+}
+```
+
+分析一下主要原因：dp[i]表示以i结尾的最长上升子序列，最后我输出的dp[N],但是最长上升子序列不一定就是以N结尾的。应该改成如下：
+
+```c++
+ int ans = -1;
+  for (int i = 1; i <= N; i++) {
+    ans = max(ans, dp[i]);
+  }
+  cout << ans;
+```
+
+### 有关最长公共子序列问题
+
+编号是1189，起初我的代码如下：
+
+```c++
+#include <algorithm>
+#include <iostream>
+#include <queue>
+#include <sstream>
+#include <type_traits>
+#include <vector>
+
+using namespace std;
+
+int main() {
+  int N, M;
+  cin >> N >> M;
+  vector<int> a(N + 1, 0);
+  vector<int> b(M + 1, 0);
+  for (int i = 1; i <= N; i++)
+    cin >> a[i];
+  for (int i = 1; i <= M; i++)
+    cin >> b[i];
+  vector<vector<int>> dp(N + 1, vector<int>(M + 1, 0));
+  for (int i = 1; i <= N; i++) {
+    for (int j = 1; j <= M; j++) {
+      if (a[i] == b[j]) {
+        dp[i][j] = max(dp[i][j], dp[i - 1][j - 1] + 1);
+      }
+    }
+  }
+  for (int i = 1; i <= N; i++) {
+    for (int j = 1; j <= M; j++) {
+      printf("dp[%d][%d] = %d ,", i, j, dp[i][j]);
+    }
+    cout << endl;
+  }
+  return 0;
+}
+```
+
+dp\[i]\[j]表示选a数组前i个数字，b数组前j个数组，最大的公共子序列。毫无疑问，当a[i] == b[j]的时候，dp\[i]\[j]是由dp\[i - 1]\[j - 1] + 1更新过来的。但是我一直不清楚，dp\[i - 1]\[j]和dp\[i]\[j - 1]怎么更新到dp\[i]\[j]?比如例子如下：
+
+```
+5 6
+1 2 3 4 5
+2 3 2 1 4 5
+```
+
+当i = 1, j =1的时候，显然a[i]和b[j]是不相等的，到底是i增加还是j增加？解决办法是使用双重for循环，j每次完整的循环完，i每次增加1，即使有不等的，先把dp\[i][j]用dp\[i - 1]\[j]和dp\[i]\[j - 1]暂存下来，后续i增加了，可能就用到这些状态了。
+
