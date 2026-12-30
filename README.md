@@ -95,6 +95,71 @@ dp\[i]\[j]表示选a数组前i个数字，b数组前j个数组，最大的公共
 
 当i = 1, j =1的时候，显然a[i]和b[j]是不相等的，到底是i增加还是j增加？解决办法是使用双重for循环，j每次完整的循环完，i每次增加1，即使有不等的，先把dp\[i][j]用dp\[i - 1]\[j]和dp\[i]\[j - 1]暂存下来，后续i增加了，可能就用到这些状态了。
 
+### 完全背包问题
+
+编号：**1175**
+
+起初我做这道题的时候，写了三重for循环，虽然通过了，但是时间复杂度是很高的。我的代码如下：
+
+```c++
+#include <algorithm>
+#include <iostream>
+#include <queue>
+#include <sstream>
+#include <type_traits>
+#include <vector>
+
+using namespace std;
+
+int main() {
+  int N, V;
+  cin >> N >> V;
+  vector<int> v(N + 1, 0);
+  vector<int> w(N + 1, 0);
+  for (int i = 1; i <= N; i++)
+    cin >> v[i] >> w[i];
+  vector<int> dp(V + 1, 0);
+  for (int i = 1; i <= N; i++) {
+    for (int j = 0; j <= V; j++) {
+      for (int k = 0; k * v[i] <= j; k++) {
+        dp[j] = max(dp[j], dp[j - k * v[i]] + k * w[i]);
+      }
+    }
+  }
+  cout << dp[V];
+  return 0;
+}
+```
+
+![image-20261230163408289](C:\Users\27857\AppData\Roaming\Typora\typora-user-images\image-20261230163408289.png)
+
+优化后的代码如下：
+
+```c++
+#include <algorithm>
+#include <iostream>
+#include <vector>
+
+using namespace std;
+
+int main() {
+  int N, V;
+  cin >> N >> V;
+  vector<int> dp(V + 1, 0);
+  for (int i = 1; i <= N; i++) {
+    int v, w; // v 为体积，w 为价值
+    cin >> v >> w;
+    for (int j = v; j <= V; j++) {
+      dp[j] = max(dp[j], dp[j - v] + w);
+    }
+  }
+  cout << dp[V];
+  return 0;
+}
+```
+
+
+
 ## 12.29
 
 标签：**01背包 + 2022年国赛**
